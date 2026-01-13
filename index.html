@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-ao">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartInventory AI - Kwanzas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans">
+  <div id="app" class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-slate-900 text-white flex flex-col border-r border-slate-800">
+      <div class="p-6">
+        <h1 class="text-xl font-bold flex items-center gap-2">
+          <i class="fas fa-boxes-stacked text-indigo-400"></i>
+          SmartInventory
+        </h1>
+      </div>
+      
+      <!-- Inventory Selector Section -->
+      <div class="px-4 mb-4">
+        <div class="flex items-center justify-between text-xs text-slate-400 uppercase font-semibold mb-2 px-2">
+          <span>Meus Inventários</span>
+          <button onclick="window.ui.createNewInventory()" class="hover:text-white transition-colors">
+            <i class="fas fa-plus"></i>
+          </button>
+        </div>
+        <div id="inventory-list" class="space-y-1 max-h-48 overflow-y-auto">
+          <!-- JS Render -->
+        </div>
+      </div>
+
+      <nav class="flex-1 px-4 space-y-1 border-t border-slate-800 pt-4">
+        <button onclick="window.ui.switchTab('dashboard')" class="nav-btn active w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors">
+          <i class="fas fa-chart-line w-5"></i> Dashboard
+        </button>
+        <button onclick="window.ui.switchTab('inventory')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors">
+          <i class="fas fa-list w-5"></i> Inventário
+        </button>
+        <button onclick="window.ui.switchTab('transactions')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors">
+          <i class="fas fa-exchange-alt w-5"></i> Transações
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-slate-800">
+        <div class="text-xs text-slate-400 uppercase font-semibold mb-2">Suporte Gemini AI</div>
+        <div class="text-sm bg-slate-800 p-2 rounded text-indigo-300 flex items-center gap-2">
+          <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+          Assistente Online
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+      <!-- Top Header -->
+      <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0">
+        <div class="flex items-center gap-4">
+          <div id="inventory-display-name" class="text-lg font-bold text-slate-700">Inventário Geral</div>
+          <button onclick="window.ui.renameInventory()" class="text-slate-400 hover:text-indigo-600 transition-colors text-sm">
+            <i class="fas fa-pen"></i>
+          </button>
+        </div>
+        <div class="flex items-center gap-4">
+          <button onclick="window.ui.openProductModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+            <i class="fas fa-plus"></i> Novo Produto
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <div class="flex-1 overflow-y-auto p-8" id="main-content">
+        <!-- Dashboard Content -->
+        <div id="dashboard-view" class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+              <div class="text-slate-500 text-sm font-medium mb-1">Valor do Estoque</div>
+              <div class="text-2xl font-bold" id="stat-stock-value">0,00 Kz</div>
+            </div>
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+              <div class="text-slate-500 text-sm font-medium mb-1">Vendas (Mês)</div>
+              <div class="text-2xl font-bold text-emerald-600" id="stat-sales-month">0,00 Kz</div>
+            </div>
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+              <div class="text-slate-500 text-sm font-medium mb-1">Total de Itens</div>
+              <div class="text-2xl font-bold" id="stat-total-items">0</div>
+            </div>
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+              <div class="text-slate-500 text-sm font-medium mb-1">Alertas de Estoque</div>
+              <div class="text-2xl font-bold text-amber-500" id="stat-low-stock">0</div>
+            </div>
+          </div>
+          
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+              <h3 class="font-bold">Produtos Críticos</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-semibold">
+                  <tr>
+                    <th class="px-6 py-3">Produto</th>
+                    <th class="px-6 py-3">Estoque</th>
+                    <th class="px-6 py-3">Preço Venda</th>
+                    <th class="px-6 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="critical-products-table" class="divide-y divide-slate-100">
+                  <!-- JS Render -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inventory View -->
+        <div id="inventory-view" class="hidden space-y-4">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-semibold">
+                  <tr>
+                    <th class="px-6 py-3">Nome</th>
+                    <th class="px-6 py-3 text-center">Qtd</th>
+                    <th class="px-6 py-3">Custo</th>
+                    <th class="px-6 py-3">Venda</th>
+                    <th class="px-6 py-3 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-table" class="divide-y divide-slate-100">
+                  <!-- JS Render -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transactions View -->
+        <div id="transactions-view" class="hidden space-y-4">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-semibold">
+                  <tr>
+                    <th class="px-6 py-3">Data</th>
+                    <th class="px-6 py-3">Tipo</th>
+                    <th class="px-6 py-3">Produto</th>
+                    <th class="px-6 py-3">Qtd</th>
+                    <th class="px-6 py-3">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="transactions-table" class="divide-y divide-slate-100">
+                  <!-- JS Render -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- AI Support Chat Panel -->
+    <div id="ai-chat-panel" class="fixed right-8 bottom-8 w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col transition-all duration-300 translate-y-2 opacity-0 pointer-events-none z-50 overflow-hidden" style="max-height: 550px;">
+      <div class="bg-slate-900 text-white p-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-indigo-500 rounded-full flex items-center justify-center">
+            <i class="fas fa-headset text-sm"></i>
+          </div>
+          <div>
+            <div class="text-sm font-bold">Suporte & Gestão AI</div>
+            <div class="text-[10px] text-indigo-300 uppercase tracking-wider">Kwanzas Assistant</div>
+          </div>
+        </div>
+        <button onclick="window.ui.toggleChat()" class="text-slate-400 hover:text-white">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div id="chat-history" class="flex-1 p-4 overflow-y-auto space-y-4 text-sm scroll-smooth bg-slate-50">
+        <div class="bg-indigo-600 text-white p-3 rounded-2xl rounded-tl-none shadow-sm">
+          Olá! Sou seu assistente de suporte e inventário. 
+          <br><br>
+          Posso te ajudar a:<br>
+          • Registrar compras/vendas<br>
+          • Consultar preços<br>
+          • Explicar funcionalidades do app
+        </div>
+      </div>
+      <div class="p-4 bg-white border-t border-slate-100">
+        <div class="flex gap-2">
+          <input id="chat-input" type="text" placeholder="Como posso ajudar?" class="flex-1 px-4 py-2 bg-slate-100 border-none rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+          <button id="chat-send" class="bg-indigo-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-indigo-700 transition-colors shadow-md">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toggle Button -->
+    <button onclick="window.ui.toggleChat()" class="fixed right-8 bottom-8 w-14 h-14 bg-indigo-600 text-white rounded-full shadow-lg hover:bg-indigo-700 transition-all flex items-center justify-center text-xl z-40">
+      <i class="fas fa-robot"></i>
+    </button>
+  </div>
+
+  <!-- Modal Produto -->
+  <div id="product-modal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-[100] backdrop-blur-sm">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl">
+      <h2 class="text-xl font-bold mb-4">Novo Produto no Inventário</h2>
+      <form id="product-form" class="space-y-4 text-sm">
+        <div>
+          <label class="block text-slate-500 mb-1">Nome do Item</label>
+          <input type="text" id="p-name" required class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-slate-500 mb-1">Custo (Kz)</label>
+            <input type="number" step="0.01" id="p-cost" required class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-slate-500 mb-1">Venda (Kz)</label>
+            <input type="number" step="0.01" id="p-price" required class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-slate-500 mb-1">Quantidade</label>
+            <input type="number" id="p-qty" value="0" required class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-slate-500 mb-1">Estoque Mín.</label>
+            <input type="number" id="p-min" value="5" required class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+        <div class="flex gap-2 pt-4">
+          <button type="button" onclick="window.ui.closeProductModal()" class="flex-1 py-2 border border-slate-200 rounded-lg hover:bg-slate-50">Cancelar</button>
+          <button type="submit" class="flex-1 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">Adicionar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "@google/genai": "https://esm.sh/@google/genai@^0.7.0"
+      }
+    }
+  </script>
+  <script type="module" src="index.tsx"></script>
+</body>
+</html>

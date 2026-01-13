@@ -1,0 +1,5 @@
+{
+  "name": "SmartInventory AI",
+  "description": "Sistema inteligente de controle de estoque e vendas com assistente Gemini AI",
+  "requestFramePermissions": []
+}
